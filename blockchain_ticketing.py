@@ -1,10 +1,13 @@
 import hashlib
 import uuid
+import json
+import os
 
-# Blockchain-like structure
+# Blockchain-like structure with persistent storage
 class BlockchainTicketing:
-    def __init__(self):
-        self.chain = []  # list to hold tickets (blocks)
+    def __init__(self, storage_file="tickets.json"):
+        self.storage_file = storage_file
+        self.chain = self.load_chain()
         self.events = {
             "Concert": 1500,
             "Sports": 1200,
@@ -12,6 +15,16 @@ class BlockchainTicketing:
             "Stand-up Comedy": 1000,
             "Workshop": 600
         }
+
+    def load_chain(self):
+        if os.path.exists(self.storage_file):
+            with open(self.storage_file, "r") as file:
+                return json.load(file)
+        return []
+
+    def save_chain(self):
+        with open(self.storage_file, "w") as file:
+            json.dump(self.chain, file, indent=4)
 
     def generate_ticket_id(self, user_name, event):
         unique_string = user_name + event + str(uuid.uuid4())
@@ -29,6 +42,7 @@ class BlockchainTicketing:
             "ticket_id": ticket_id
         }
         self.chain.append(block)
+        self.save_chain()
         return ticket_id
 
     def verify_ticket(self, ticket_id):
