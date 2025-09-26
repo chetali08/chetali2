@@ -1,0 +1,2 @@
+# Requirements for Blockchain-based Event Ticketing System
+# Python Standard Libraries: hashlib, uuid (no external libraries required)
